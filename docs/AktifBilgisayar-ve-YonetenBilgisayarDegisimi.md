@@ -1,4 +1,4 @@
-# Aktif bilgisayar göstergesi ve otomatik patron değişimi
+# Aktif bilgisayar göstergesi ve otomatik yöneten bilgisayar değişimi
 
 > **English summary:** This branch (`feat/active-computer-indicator`, based on Deskflow 1.27.0) adds:
 > an indicator of which computer has the cursor (main window and tray), "Switch to" buttons,
@@ -23,14 +23,14 @@ kopyala-yapıştır çalışmalı; oyun oynarken de fare yanlışlıkla öbür e
 
 | Seçenek | Neden yetmedi |
 |---|---|
-| Deskflow (resmi) | Sadece **sunucunun** ("patron") faresi öbür bilgisayara geçebiliyor. Windows faresiyle Mac'e geçemiyoruz |
+| Deskflow (resmi) | Sadece **sunucunun** ("yöneten bilgisayar") faresi öbür bilgisayara geçebiliyor. Windows faresiyle Mac'e geçemiyoruz |
 | Rolleri elle değiştirmek | Her seferinde iki bilgisayarda ayar değiştirmek gerekiyor; pratik değil |
 | Lan Mouse | İki yönlü çalışıyor ama **kopyala-yapıştır yok** |
-| Synergy / ShareMouse | Ücretli ve aynı tek-patron sınırı |
+| Synergy / ShareMouse | Ücretli ve aynı tek yönetici sınırı |
 
 **Karar:** Deskflow açık kaynak (GPL). Kopyala-yapıştır gibi olgun özellikleri korumak için
-Deskflow'un içine **otomatik patron değişimi** ekledik: hangi bilgisayarın faresi kenara itilirse
-o bilgisayar kendiliğinden patron oluyor.
+Deskflow'un içine **otomatik yöneten bilgisayar değişimi** ekledik: hangi bilgisayarın faresi kenara itilirse
+o bilgisayar kendiliğinden yöneten bilgisayar oluyor.
 
 ---
 
@@ -41,11 +41,12 @@ o bilgisayar kendiliğinden patron oluyor.
 | **Aktif bilgisayar göstergesi** | Deskflow penceresinde "In use: WindowsPC (Windows)" satırı; tepsi/menü çubuğu simgesi elma 🍎 ya da dört kare ⊞ olur |
 | **Switch to düğmeleri** | Pencereden ve tepsi menüsünden tek tıkla öbür bilgisayara geçiş. İmleç hedef ekranın **ortasına** gider |
 | **Ok tuşlu kısayollar** | `Ctrl+Alt+Win+←/→` (Windows), `Control+Option+Command+←/→` (Mac) |
-| **Otomatik patron değişimi** | Yardımcı bilgisayarın **kendi faresi** patrona bakan kenara itilince (ya da kendi klavyesinde kısayola basılınca) roller değişir, ~1-4 saniye sürer |
-| **Acil dönüş tuşu** | `Ctrl+Alt+Win+M` / `Control+Option+Command+M`: fare ve klavye her durumda anında patrona döner |
-| **45 saniyelik geri dönüş** | Patron değişimi tamamlanamazsa iki bilgisayar da kendiliğinden eski rolüne döner |
-| **Kontrol edilemeyen ekran koruması** | Windows'ta yönetici izni (UAC) veya kilit ekranı açılırsa imleç kendiliğinden patrona döner |
-| **Oyun koruması** | Bir oyun imleci gizler ya da pencereye hapsederse, kenardan geçiş ve patron değişimi **kapanır** |
+| **Otomatik yöneten bilgisayar değişimi** | Yardımcı bilgisayarın **kendi faresi** yöneten bilgisayara bakan kenara itilince (ya da kendi klavyesinde kısayola basılınca) roller değişir, ~1-4 saniye sürer |
+| **Acil dönüş tuşu** | `Ctrl+Alt+Win+M` / `Control+Option+Command+M`: fare ve klavye her durumda anında yöneten bilgisayara döner |
+| **45 saniyelik geri dönüş** | Yöneten bilgisayar değişimi tamamlanamazsa iki bilgisayar da kendiliğinden eski rolüne döner |
+| **Kontrol edilemeyen ekran koruması** | Windows'ta yönetici izni (UAC) veya kilit ekranı açılırsa imleç kendiliğinden yöneten bilgisayara döner |
+| **Oyun koruması** | Bir oyun imleci gizler ya da pencereye hapsederse, kenardan geçiş ve yöneten bilgisayar değişimi **kapanır** |
+| **Geçiş efektleri** | İmleç bilgisayar değiştirirken çıktığı kenar parlar, indiği yerde halka çıkar; yardımcının faresi kenara itildikçe ışık dolar, yöneten bilgisayar değişirken küçük bir durum kutusu görünür. Ayrıntılar aşağıda |
 
 ### Kısayol tablosu
 
@@ -53,12 +54,36 @@ Yerleşim: **Windows solda, Mac sağda.**
 
 | Nerede | Tuş | Sonuç |
 |---|---|---|
-| Patronun klavyesi | `…+←` / `…+→` | İmleç o yöndeki bilgisayara **anında** geçer |
-| Yardımcının klavyesi | Patrona doğru ok (`…+→` Windows'ta, `…+←` Mac'te) | Önce patron değişimi, sonra imleç karşıya geçer |
-| Her yerde | `…+M` | Acil dönüş: imleç patrona döner |
-| Patron Windows iken | **Scroll Lock** | İmleci Windows'a kilitler (Deskflow'un kendi özelliği) |
+| Yöneten bilgisayarın klavyesi | `…+←` / `…+→` | İmleç o yöndeki bilgisayara **anında** geçer |
+| Yardımcının klavyesi | Yöneten bilgisayara doğru ok (`…+→` Windows'ta, `…+←` Mac'te) | Önce yöneten bilgisayar değişimi, sonra imleç karşıya geçer |
+| Her yerde | `…+M` | Acil dönüş: imleç yöneten bilgisayara döner |
+| Yöneten bilgisayar Windows iken | **Scroll Lock** | İmleci Windows'a kilitler (Deskflow'un kendi özelliği) |
 
 `…` = Windows'ta `Ctrl + Alt + Win`, Mac'te `Control + Option + Command`.
+
+### Geçiş efektleri
+
+İmlecin hangi bilgisayarda olduğunu ve yöneten bilgisayar değişiminin ne durumda olduğunu
+ekranda gösterir. Hepsi tıklamaları geçiren, odağı almayan şeffaf pencerelerde çizilir;
+geçiş olmadığında hiçbir şey çalışmaz.
+
+| Ne zaman | Ne görünür |
+|---|---|
+| İmleç bu bilgisayardan kenardan çıkınca | Çıktığı kenarda mavi-mor bir ışık parlar |
+| İmleç kısayolla ya da düğmeyle çıkınca | Bulunduğu yerde dışa açılan bir halka |
+| İmleç bu bilgisayara gelince | İndiği yere doğru daralan halkalar (büyük masada imleci aramazsın) |
+| Yardımcının faresi yöneten bilgisayara doğru itilirken | Kenardaki ışık itme kuvvetiyle dolar; yeterince itilince parlar |
+| Yöneten bilgisayar değişirken | "Switching the controlling computer…" kutusu; bitince ✓, olmazsa uyarı |
+
+**Yoğunluk:** ana penceredeki "Switch to" satırında ve menü çubuğu/tepsi menüsündeki
+*Transition effects* altında: **Off**, **Subtle** (yalnız ince kenar çizgisi ve küçük halka),
+**Normal**, **Vivid** (büyük, iki katmanlı ışık ve yayılan dalga). Seçince hemen önizleme oynar.
+Sistemde "Hareketi azalt" açıksa efektler hareketsiz, kısa hâllerine geçer.
+
+Mac'te pencereler menü çubuğunun, Dock'un ve tam ekran uygulamaların da üstünde, her masaüstünde
+görünür. Çekirdek, kenar itme kuvvetini (`edgePush`) ve çıkış/giriş noktalarını (`crossing`)
+pencereye IPC ile bildirir; efektleri pencere çizer, çünkü çekirdek yöneten bilgisayar değişirken
+yeniden başlar.
 
 ---
 
@@ -67,13 +92,13 @@ Yerleşim: **Windows solda, Mac sağda.**
 ### Genel akış
 
 ```
- Windows (yardımcı)                     Mac (patron)
+ Windows (yardımcı)                     Mac (yöneten)
  ──────────────────                     ────────────
  Fare sağ kenara itildi
  (gerçek fare, Deskflow'un kendi
   hareketi değil; oyun yok)
         │
-        ├── DSRQ "patron olmak istiyorum,
+        ├── DSRQ "yöneten bilgisayar olmak istiyorum,
         │         IP adreslerim: …" ─────────▶ isteği kaydeder
         │                                      DSGO "tamam" ──────┐
         ◀──────────────────────────────────────────────────────────┘
@@ -86,7 +111,7 @@ Yerleşim: **Windows solda, Mac sağda.**
                                                Pencere: Client moduna geç,
                                                Windows'un adresine bağlan
         ◀──────────────────── Mac bağlanır ────────┘
- Patron Windows; imleci Mac'e taşır
+ Yöneten bilgisayar Windows; imleci Mac'e taşır
 ```
 
 Önemli tasarım kararı: Mac, **yardımcı bağlantıyı kendisi kesene kadar** rolünü bırakmaz. İlk
@@ -97,12 +122,12 @@ kalıp kilitleniyordu.
 
 | Mesaj | Yön | İçerik |
 |---|---|---|
-| `DACT` | Patron → yardımcı | Aktif bilgisayar + bağlı bilgisayarlar (`ad|platform`) |
-| `DSWR` | Yardımcı → patron | "Şu bilgisayara geç" (boş ad = patronun kendisi) |
-| `DPLT` | Yardımcı → patron | Platform: `mac`, `windows`, `linux` |
-| `DSWI` | Patron → yardımcı | Patrona bakan kenarlar + patronun yerleşimi |
-| `DSRQ` | Yardımcı → patron | Patron olma isteği + yardımcının IP adresleri |
-| `DSGO` | Patron → yardımcı | İstek kabul edildi |
+| `DACT` | Yöneten bilgisayar → yardımcı | Aktif bilgisayar + bağlı bilgisayarlar (`ad|platform`) |
+| `DSWR` | Yardımcı → yöneten bilgisayar | "Şu bilgisayara geç" (boş ad = yöneten bilgisayarın kendisi) |
+| `DPLT` | Yardımcı → yöneten bilgisayar | Platform: `mac`, `windows`, `linux` |
+| `DSWI` | Yöneten bilgisayar → yardımcı | Yöneten bilgisayara bakan kenarlar + yöneten bilgisayarın yerleşimi |
+| `DSRQ` | Yardımcı → yöneten bilgisayar | Yöneten bilgisayar olma isteği + yardımcının IP adresleri |
+| `DSGO` | Yöneten bilgisayar → yardımcı | İstek kabul edildi |
 
 Eski Deskflow sürümleri 1.8'e düşer; bu mesajları hiç görmezler.
 
@@ -111,13 +136,14 @@ Eski Deskflow sürümleri 1.8'e düşer; bu mesajları hiç görmezler.
 | Parça | Dosya |
 |---|---|
 | Mesaj tanımları | `src/lib/deskflow/ProtocolTypes.{h,cpp}` |
-| Patron tarafı | `src/lib/server/Server.cpp`, `ClientProxy1_9.{h,cpp}` |
+| Yöneten bilgisayar tarafı | `src/lib/server/Server.cpp`, `ClientProxy1_9.{h,cpp}` |
 | Yardımcı tarafı | `src/lib/client/ServerProxy1_9.{h,cpp}`, `Client.cpp`, `src/lib/deskflow/ClientApp.cpp` |
 | Kenar itme algılama | `src/lib/platform/OSXEdgePushDetector.mm`, `MSWindowsEdgePushDetector.cpp` |
 | "Ne kadar itince" mantığı | `src/lib/deskflow/EdgePushAccumulator.h` (testli) |
 | Oyun algılama | `MSWindowsComputer::isMouseCapturedByApp` |
 | Pencere: rol değişimi, gösterge | `src/lib/gui/MainWindow.cpp`, `core/CoreProcess.cpp`, `ActiveComputerIcon.cpp` |
 | Çekirdek ↔ pencere mesajları | `src/lib/deskflow/ipc/CoreIpc*.{h,cpp}` |
+| Geçiş efektleri | `src/lib/gui/TransitionOverlay.{h,cpp}` (pencereler), `TransitionEffects.{h,cpp}` (çizim) |
 
 ### Algılama nasıl yanlış tetiklenmiyor?
 
@@ -132,7 +158,7 @@ Eski Deskflow sürümleri 1.8'e düşer; bu mesajları hiç görmezler.
 
 - Bağlantı TLS ile şifreli kalır. Rol değişiminde, öbür bilgisayarın **zaten güvenilen** parmak
   izi yeni rol için de güvenilir sayılır; böylece her ekranda onay penceresi çıkmaz.
-- Patron, kendi dinleme adresini yerleşimle birlikte göndermez.
+- Yöneten bilgisayar, kendi dinleme adresini yerleşimle birlikte göndermez.
 
 ---
 
@@ -144,12 +170,12 @@ En kolay yol: aşağıdaki metni **iki bilgisayardaki Claude Code'a ayrı ayrı*
 
 ```text
 İki bilgisayar arasında tek fare ve klavye paylaşımı kuracağız. Deskflow'un gayriresmi "roleswap"
-sürümünü kullanacağız: hangi bilgisayarın faresi kenara itilirse o bilgisayar patron (server) olur.
+sürümünü kullanacağız: hangi bilgisayarın faresi kenara itilirse o bilgisayar yöneten bilgisayar (server) olur.
 Bu metni iki bilgisayara da yapıştırıyorum; sen sadece bu bilgisayarla ilgilen.
 
 Kaynaklar:
 - Release: https://github.com/barbo7/deskflow/releases/tag/roleswap-1
-- Belge: https://github.com/barbo7/deskflow/blob/feat/active-computer-indicator/docs/AktifBilgisayar-ve-PatronDegisimi.md
+- Belge: https://github.com/barbo7/deskflow/blob/feat/active-computer-indicator/docs/AktifBilgisayar-ve-YonetenBilgisayarDegisimi.md
 
 Kurallar:
 - Her adımı kısa ve Türkçe anlat. Bir şey ters giderse tahmin yürütme, dur ve bana göster.
@@ -174,7 +200,7 @@ Adımlar:
      * codesign --force --deep -s - ile yerel olarak imzala ve codesign --verify --deep ile doğrula
      Sonra Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik sayfasını aç;
      ＋ ile uygulamayı eklememi ve anahtarını açmamı iste.
-5. Windows ise Deskflow ayarlarında süreç modunu Desktop yap (Service değil). Service modunda patron
+5. Windows ise Deskflow ayarlarında süreç modunu Desktop yap (Service değil). Service modunda yöneten bilgisayar
    değişimi çalışmıyor.
 6. Deskflow'u aç ve bu bilgisayarın adını ve IP adresini bana söyle.
 7. SERVER ise: Server modunu seç, Configure Server ekranında öbür bilgisayarı doğru tarafa, adını
@@ -213,7 +239,7 @@ Kaynaktan derlenen uygulama Homebrew'deki Qt'ye bağlıdır; başka Mac'lere kop
 
 ### İki bilgisayarda da
 
-- İkisi de bu sürümde olmalı. Biri resmi Deskflow ise paylaşım çalışır, ama patron değişimi çalışmaz.
+- İkisi de bu sürümde olmalı. Biri resmi Deskflow ise paylaşım çalışır, ama yöneten bilgisayar değişimi çalışmaz.
 - Bilgisayar adları her iki tarafta aynı olmalı (ör. `WindowsPC`, `MacBook.local`).
 
 ---
@@ -222,8 +248,8 @@ Kaynaktan derlenen uygulama Homebrew'deki Qt'ye bağlıdır; başka Mac'lere kop
 
 | Durum | Açıklama |
 |---|---|
-| **Windows Service modu** | Bu modda pencere, "durdur/başlat" komutunu servise iletemiyor; patron değişimi yarım kalıp 45 sn sonra geri dönüyor. **Desktop modu kullan.** Sebebi henüz kesin bulunamadı |
-| Desktop modunun eksiği | Mac patronken, Windows'ta yönetici olarak çalışan pencereler (Görev Yöneticisi gibi) Mac faresiyle kontrol edilemez |
+| **Windows Service modu** | Bu modda pencere, "durdur/başlat" komutunu servise iletemiyor; yöneten bilgisayar değişimi yarım kalıp 45 sn sonra geri dönüyor. **Desktop modu kullan.** Sebebi henüz kesin bulunamadı |
+| Desktop modunun eksiği | Mac yöneten bilgisayarken, Windows'ta yönetici olarak çalışan pencereler (Görev Yöneticisi gibi) Mac faresiyle kontrol edilemez |
 | İlk değişimde parmak izi | Bilgisayarlar birbirine hiç güvenmemişse ilk değişimde onay penceresi çıkabilir |
 | Test kapsamı | Bir Mac ile bir Windows x64 bilgisayarda denendi. Üç veya daha fazla bilgisayar, Windows ARM ve Release'teki Mac `.dmg` dosyaları denenmedi |
 | Linux | Kenar itme algılayıcısı yok; gösterge ve düğmeler çalışır |
@@ -235,7 +261,7 @@ Kaynaktan derlenen uygulama Homebrew'deki Qt'ye bağlıdır; başka Mac'lere kop
 | Belirti | Ne yap |
 |---|---|
 | Fare/klavye bir bilgisayarda takıldı | Acil dönüş: `…+M` |
-| Patron değişimi yarım kaldı | 45 sn bekle, iki taraf kendiliğinden döner |
+| Yöneten bilgisayar değişimi yarım kaldı | 45 sn bekle, iki taraf kendiliğinden döner |
 | Değişim hiç olmuyor | Deskflow penceresinin Log panelinde `role swap` satırlarına bak |
 | Mac uygulaması açılıp hemen kapanıyor | Erişilebilirlik izni eksik; ＋ ile ekle |
 
@@ -272,7 +298,7 @@ için orada imlecin pencerenin üst şeridinde olmasına bakılır.
 
 | Kısayol | Nerede |
 |---|---|
-| `Ctrl+Alt+Win+H` / `Control+Option+Command+H` | Patronun klavyesinde: imlecin olduğu bilgisayardaki uygulama taşınır |
+| `Ctrl+Alt+Win+H` / `Control+Option+Command+H` | Yöneten bilgisayarın klavyesinde: imlecin olduğu bilgisayardaki uygulama taşınır |
 | Aynı tuşlar | Yardımcının kendi klavyesinde: o bilgisayardaki uygulama taşınır |
 
 Çalışan bir program Mac ile Windows arasında taşınamaz. Taşınan şey **sayfa ya da belgedir**; karşıda
@@ -355,9 +381,9 @@ türleri kabul edilir; dosya adları temizlenir.
 
 | Mesaj | Yön | İçerik |
 |---|---|---|
-| `DMON` | Yardımcı → patron | Monitörler (`x,y,g,y;...`) |
-| `DHRQ` | Patron → yardımcı | "Öndeki uygulamayı şuna gönder" |
-| `DHDR` | Patron → yardımcı | "Sürüklenen bir pencere varsa şuna gönder" |
+| `DMON` | Yardımcı → yöneten bilgisayar | Monitörler (`x,y,g,y;...`) |
+| `DHRQ` | Yöneten bilgisayar → yardımcı | "Öndeki uygulamayı şuna gönder" |
+| `DHDR` | Yöneten bilgisayar → yardımcı | "Sürüklenen bir pencere varsa şuna gönder" |
 | `DHST` | İki yönlü | Hedef, uygulama, adres, dosya adı, boyut |
 | `DHDT` | İki yönlü | Dosyanın bir parçası (512 KB) |
 | `DHAK` | İki yönlü (1.11) | Karşı taraf açabildi mi |
@@ -372,7 +398,7 @@ Eski sürümler uygun protokole düşer ve bu özellikleri görmez. Karşı tara
 | Commit | Ne |
 |---|---|
 | `9ef60c5` | Aktif bilgisayar göstergesi ve "Switch to" (protokol 1.9: DACT, DSWR, DPLT) |
-| `412047e` | Otomatik patron değişimi (DSWI, DSRQ, DSGO, kenar itme algılayıcıları) |
+| `412047e` | Otomatik yöneten bilgisayar değişimi (DSWI, DSRQ, DSGO, kenar itme algılayıcıları) |
 | `f7abad0` | Güvenli başarısızlık: bağlantı kopana kadar bekleme, 45 sn geri dönüş, acil dönüş tuşu, UAC koruması |
 | `d4f84ac` | Oyun koruması |
 | `3abdc37` | Ok tuşlu kısayollar, değişimden sonra imleci karşıya taşıma, yerleşim dosyası düzeltmeleri |

@@ -26,6 +26,7 @@ This fork does the swap for you: push a computer's own mouse toward the other sc
 | **Automatic revert** | If a swap doesn't complete within 45 seconds, both computers go back to their old roles |
 | **Game protection (Windows)** | No edge switching or swaps while a game hides or confines the cursor |
 | **Elevation prompt handling (Windows)** | The cursor returns to the server when a UAC prompt or the lock screen appears |
+| **Transition effects** | The edge lights up where the cursor leaves, rings close in where it lands, the glow fills as you push toward the server, and a status pill follows a role swap. Off, Subtle, Normal or Vivid, right next to the "Switch to" buttons |
 
 ## Hotkeys
 
@@ -70,7 +71,7 @@ Install the [`roleswap-1` release](https://github.com/barbo7/deskflow/releases/t
 
 The client watches its physical mouse, ignoring input Deskflow injects. When the mouse is pushed toward the server, the client asks to swap. The server sends its layout and agrees, the client restarts as the server, and the old server reconnects to it as a client. This uses protocol 1.9; older Deskflow versions negotiate down to 1.8 and can't swap roles.
 
-See the [full guide (in Turkish)](https://github.com/barbo7/deskflow/blob/feat/active-computer-indicator/docs/AktifBilgisayar-ve-PatronDegisimi.md) for the architecture and a ready-to-paste setup prompt for Claude Code.
+See the [full guide (in Turkish)](../docs/AktifBilgisayar-ve-YonetenBilgisayarDegisimi.md) for the architecture and a ready-to-paste setup prompt for Claude Code.
 
 ## Status and limits
 
@@ -82,9 +83,9 @@ See the [full guide (in Turkish)](https://github.com/barbo7/deskflow/blob/feat/a
 
 ## Türkçe
 
-Bir Mac ile bir Windows bilgisayarı **iki yönlü** kullanmak için Deskflow'un gayriresmi sürümü. Hangi bilgisayarın faresini ekranın kenarına itersen o bilgisayar patron olur; böylece iki bilgisayarın faresi ve klavyesi de iki ekranda çalışır. Kopyala-yapıştır da çalışmaya devam eder.
+Bir Mac ile bir Windows bilgisayarı **iki yönlü** kullanmak için Deskflow'un gayriresmi sürümü. Hangi bilgisayarın faresini ekranın kenarına itersen o bilgisayar yöneten bilgisayar olur; böylece iki bilgisayarın faresi ve klavyesi de iki ekranda çalışır. Kopyala-yapıştır da çalışmaya devam eder. İmleç bilgisayar değiştirirken ekranda ışık ve halka efektleri görünür (Off / Subtle / Normal / Vivid).
 
-[Kurulum dosyaları](https://github.com/barbo7/deskflow/releases/tag/roleswap-1) · [Nasıl çalışır ve nasıl kurulur](https://github.com/barbo7/deskflow/blob/feat/active-computer-indicator/docs/AktifBilgisayar-ve-PatronDegisimi.md)
+[Kurulum dosyaları](https://github.com/barbo7/deskflow/releases/tag/roleswap-1) · [Nasıl çalışır ve nasıl kurulur](../docs/AktifBilgisayar-ve-YonetenBilgisayarDegisimi.md)
 
 ## License
 
