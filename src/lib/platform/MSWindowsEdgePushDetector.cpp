@@ -259,7 +259,8 @@ private:
     const auto *input = reinterpret_cast<const RAWINPUT *>(buffer.data());
 
     // injected input (e.g. from deskflow itself) has no device; only the user's hand counts
-    if ((m_edges == 0 && m_dragEdges == 0) || input->header.dwType != RIM_TYPEMOUSE || input->header.hDevice == nullptr) {
+    if ((m_edges == 0 && m_dragEdges == 0) || input->header.dwType != RIM_TYPEMOUSE ||
+        input->header.hDevice == nullptr) {
       return;
     }
     const RAWMOUSE &mouse = input->data.mouse;
@@ -361,8 +362,7 @@ private:
 
 } // namespace
 
-std::unique_ptr<EdgePushDetector>
-EdgePushDetector::create(
+std::unique_ptr<EdgePushDetector> EdgePushDetector::create(
     uint32_t edges, Callback onPush, Callback onInputBlocked, Callback onHandoff, uint32_t dragEdges,
     DragCallback onDragPush, PressureCallback onPressure
 )

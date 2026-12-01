@@ -354,7 +354,9 @@ std::string InputFilter::HandoffAppAction::format() const
 
 void InputFilter::HandoffAppAction::perform(const Event &event)
 {
-  m_events->addEvent(Event(EventTypes::ServerHandoffApp, event.getTarget(), nullptr, Event::EventFlags::DeliverImmediately));
+  m_events->addEvent(
+      Event(EventTypes::ServerHandoffApp, event.getTarget(), nullptr, Event::EventFlags::DeliverImmediately)
+  );
 }
 
 InputFilter::SwitchToNextComputerAction::SwitchToNextComputerAction(IEventQueue *events) : m_events(events)

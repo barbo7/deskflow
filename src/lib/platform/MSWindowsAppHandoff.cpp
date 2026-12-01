@@ -459,8 +459,11 @@ void releaseLeftButton()
 
 bool launchApp(const App &app, const QString &target)
 {
-  const auto arguments =
-      target.isEmpty() ? QString() : QStringLiteral("\"%1\"").arg(target.contains(QStringLiteral("://")) ? target : QDir::toNativeSeparators(target));
+  const auto arguments = target.isEmpty()
+                             ? QString()
+                             : QStringLiteral("\"%1\"").arg(
+                                   target.contains(QStringLiteral("://")) ? target : QDir::toNativeSeparators(target)
+                               );
 
   for (const auto &launch : app.windowsLaunch) {
     // a uri scheme only starts the app; it can't be given a file

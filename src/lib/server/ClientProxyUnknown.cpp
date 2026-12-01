@@ -16,6 +16,8 @@
 #include "io/IStream.h"
 #include "server/ClientProxy1_0.h"
 #include "server/ClientProxy1_1.h"
+#include "server/ClientProxy1_10.h"
+#include "server/ClientProxy1_11.h"
 #include "server/ClientProxy1_2.h"
 #include "server/ClientProxy1_3.h"
 #include "server/ClientProxy1_4.h"
@@ -24,8 +26,6 @@
 #include "server/ClientProxy1_7.h"
 #include "server/ClientProxy1_8.h"
 #include "server/ClientProxy1_9.h"
-#include "server/ClientProxy1_10.h"
-#include "server/ClientProxy1_11.h"
 #include "server/Server.h"
 
 //

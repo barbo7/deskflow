@@ -75,10 +75,12 @@ void CoreIpcServer::processCommand(QLocalSocket *clientSocket, const QString &co
   if (command == QStringLiteral("browserCaptured")) {
     const auto id = parts.value(1).section(QLatin1Char(';'), 0, 0).toInt();
     if (const auto request = m_browserRequests.find(id); request != m_browserRequests.end()) {
-      request->second->set_value(QByteArray::fromBase64(
-          parts.value(1).section(QLatin1Char(';'), 1).toLatin1(),
-          QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals
-      ));
+      request->second->set_value(
+          QByteArray::fromBase64(
+              parts.value(1).section(QLatin1Char(';'), 1).toLatin1(),
+              QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals
+          )
+      );
       m_browserRequests.erase(request);
     }
     return;

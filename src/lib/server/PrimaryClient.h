@@ -7,8 +7,8 @@
 
 #pragma once
 
-#include "deskflow/Computer.h"
 #include "deskflow/ActiveComputer.h"
+#include "deskflow/Computer.h"
 #include "server/BaseClientProxy.h"
 
 namespace deskflow {

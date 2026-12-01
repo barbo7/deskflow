@@ -44,7 +44,10 @@ void MonitorLayoutTests::monitors_skipsMalformed()
 
 void MonitorLayoutTests::monitorMap_roundTrip()
 {
-  const MonitorMap map = {{QStringLiteral("mac.local"), {QRect(0, 0, 100, 50)}}, {QStringLiteral("pc"), {QRect(0, 0, 10, 10), QRect(10, 0, 10, 10)}}};
+  const MonitorMap map = {
+      {QStringLiteral("mac.local"), {QRect(0, 0, 100, 50)}},
+      {QStringLiteral("pc"), {QRect(0, 0, 10, 10), QRect(10, 0, 10, 10)}}
+  };
   QCOMPARE(parseMonitorMap(formatMonitorMap(map)), map);
 }
 

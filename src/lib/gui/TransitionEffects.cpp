@@ -386,7 +386,8 @@ void paintPill(QPainter &painter, const Pill &pill, double t)
   painter.setFont(pillFont());
   painter.setPen(QColor(240, 244, 255));
   const QRectF textArea(
-      kPillMargin + kPillPadding + kPillIcon + kPillGap, kPillMargin, width - kPillPadding - kPillIcon - kPillGap, height
+      kPillMargin + kPillPadding + kPillIcon + kPillGap, kPillMargin, width - kPillPadding - kPillIcon - kPillGap,
+      height
   );
   painter.drawText(textArea, Qt::AlignVCenter | Qt::AlignLeft, pill.text);
   painter.restore();

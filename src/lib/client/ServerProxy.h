@@ -8,8 +8,8 @@
 
 #pragma once
 
-#include "common/MonitorLayout.h"
 #include "common/Enums.h"
+#include "common/MonitorLayout.h"
 #include "deskflow/ClipboardChunk.h"
 #include "deskflow/ClipboardTypes.h"
 #include "deskflow/KeyTypes.h"

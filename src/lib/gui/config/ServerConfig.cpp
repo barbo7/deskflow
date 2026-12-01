@@ -193,8 +193,8 @@ QTextStream &operator<<(QTextStream &outStream, const ServerConfig &config)
   outStream << "section: links" << Qt::endl;
 
   // where the monitors really are decides, if the user arranged them
-  const auto displayLinks = config.useMonitorLayout() ? deskflow::computeDisplayLinks(config.placements())
-                                                      : QList<deskflow::DisplayLink>();
+  const auto displayLinks =
+      config.useMonitorLayout() ? deskflow::computeDisplayLinks(config.placements()) : QList<deskflow::DisplayLink>();
 
   for (int i = 0; const auto &computer : config.computers()) {
     if (!computer.isNull() && config.useMonitorLayout()) {

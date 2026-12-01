@@ -12,12 +12,12 @@
 #include "io/IStream.h"
 #include "server/ClientProxy1_0.h"
 #include "server/ClientProxy1_1.h"
+#include "server/ClientProxy1_10.h"
+#include "server/ClientProxy1_11.h"
 #include "server/ClientProxy1_6.h"
 #include "server/ClientProxy1_7.h"
 #include "server/ClientProxy1_8.h"
 #include "server/ClientProxy1_9.h"
-#include "server/ClientProxy1_10.h"
-#include "server/ClientProxy1_11.h"
 
 #include <memory>
 #include <string>

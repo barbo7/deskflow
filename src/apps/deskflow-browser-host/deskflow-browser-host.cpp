@@ -188,8 +188,7 @@ bool writeManifest(const QString &path, const QString &extensionId)
       {QStringLiteral("allowed_origins"), QJsonArray{QStringLiteral("chrome-extension://%1/").arg(extensionId)}},
   };
   QFile file(path);
-  return file.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
-         file.write(QJsonDocument(manifest).toJson()) > 0;
+  return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(QJsonDocument(manifest).toJson()) > 0;
 }
 
 // tells each installed browser where this program is
@@ -199,7 +198,8 @@ int install(const QString &extensionId)
   const auto manifestName = QStringLiteral("%1.json").arg(kHostName);
 
 #if defined(Q_OS_WIN)
-  const auto folder = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Deskflow");
+  const auto folder =
+      QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Deskflow");
   QDir().mkpath(folder);
   const auto path = QDir(folder).filePath(manifestName);
   if (!writeManifest(path, extensionId)) {
@@ -207,7 +207,8 @@ int install(const QString &extensionId)
     return 1;
   }
   const QStringList keys = {
-      QStringLiteral("Google\\Chrome"), QStringLiteral("Microsoft\\Edge"), QStringLiteral("BraveSoftware\\Brave-Browser")
+      QStringLiteral("Google\\Chrome"), QStringLiteral("Microsoft\\Edge"),
+      QStringLiteral("BraveSoftware\\Brave-Browser")
   };
   for (const auto &key : keys) {
     QSettings registry(

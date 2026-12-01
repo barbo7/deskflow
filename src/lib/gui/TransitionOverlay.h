@@ -8,8 +8,8 @@
 
 #include <QElapsedTimer>
 #include <QObject>
-#include <QPointer>
 #include <QPoint>
+#include <QPointer>
 #include <QScreen>
 #include <QString>
 

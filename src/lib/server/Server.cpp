@@ -6,12 +6,13 @@
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
+#include "server/Server.h"
 #include "deskflow/AppHandoff.h"
 #include "deskflow/AppHandoffEngine.h"
-#include "server/Server.h"
 
 #include "base/IEventQueue.h"
 #include "base/Log.h"
+#include "deskflow/ActiveComputer.h"
 #include "deskflow/AppUtil.h"
 #include "deskflow/Computer.h"
 #include "deskflow/DeskflowException.h"
@@ -20,7 +21,6 @@
 #include "deskflow/PacketStreamFilter.h"
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/StreamChunker.h"
-#include "deskflow/ActiveComputer.h"
 #include "deskflow/ipc/CoreIpc.h"
 #include "net/TCPSocket.h"
 #include "server/ClientListener.h"
@@ -552,7 +552,10 @@ void Server::feedRemoteDragPush(int32_t dx, int32_t dy, int32_t ax, int32_t ay, 
   }
 
   const auto target = dragTarget(deskflow::EdgePushAccumulator::pushDirection(dx, dy, at));
-  LOG_INFO("app handoff: left button pushed against an edge of \"%s\", target \"%s\"", getName(m_active).c_str(), target.c_str());
+  LOG_INFO(
+      "app handoff: left button pushed against an edge of \"%s\", target \"%s\"", getName(m_active).c_str(),
+      target.c_str()
+  );
   if (!target.empty()) {
     m_active->requestHandoffDrag(target);
   }

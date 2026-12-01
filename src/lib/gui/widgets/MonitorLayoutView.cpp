@@ -122,8 +122,8 @@ void MonitorLayoutView::drawComputer(QPainter &painter, const ComputerPlacement 
   if (invalid) {
     fill = kInvalid;
   }
-  const auto textColor = connected || invalid ? palette().color(QPalette::HighlightedText)
-                                              : palette().color(QPalette::WindowText);
+  const auto textColor =
+      connected || invalid ? palette().color(QPalette::HighlightedText) : palette().color(QPalette::WindowText);
 
   // the largest monitor gets the computer's name
   int labelMonitor = 0;
@@ -140,7 +140,8 @@ void MonitorLayoutView::drawComputer(QPainter &painter, const ComputerPlacement 
 
   for (int i = 0; i < placement.monitors.size(); ++i) {
     const auto &monitor = placement.monitors.at(i);
-    const auto rect = toView(monitor.translated(placement.pos)).adjusted(kMonitorGap, kMonitorGap, -kMonitorGap, -kMonitorGap);
+    const auto rect =
+        toView(monitor.translated(placement.pos)).adjusted(kMonitorGap, kMonitorGap, -kMonitorGap, -kMonitorGap);
 
     painter.setPen(active ? QPen(kInUse, 3) : QPen(palette().color(QPalette::Dark), 1));
     painter.setBrush(fill);

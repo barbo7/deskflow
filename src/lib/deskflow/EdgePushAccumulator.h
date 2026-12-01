@@ -79,9 +79,8 @@ public:
     double push = 0;
     bool stalled = false;
     Direction direction = Direction::NoDirection;
-    const auto consider = [this, &push, &stalled, &direction](
-                              DirectionMask mask, Direction edge, bool atEdge, double toward
-                          ) {
+    const auto consider = [this, &push, &stalled,
+                           &direction](DirectionMask mask, Direction edge, bool atEdge, double toward) {
       if (push > 0 || !atEdge || !watches(mask)) {
         return;
       }

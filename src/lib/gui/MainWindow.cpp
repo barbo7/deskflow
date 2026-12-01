@@ -36,8 +36,8 @@
 
 #include <QActionGroup>
 #include <QCheckBox>
-#include <QComboBox>
 #include <QCloseEvent>
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -295,7 +295,9 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::roleSwapRequested, this, &MainWindow::handleRoleSwap);
   m_transitionOverlay = new deskflow::gui::TransitionOverlay(this);
   connect(&m_coreProcess, &CoreProcess::edgePushed, m_transitionOverlay, &deskflow::gui::TransitionOverlay::edgePush);
-  connect(&m_coreProcess, &CoreProcess::cursorCrossed, m_transitionOverlay, &deskflow::gui::TransitionOverlay::crossing);
+  connect(
+      &m_coreProcess, &CoreProcess::cursorCrossed, m_transitionOverlay, &deskflow::gui::TransitionOverlay::crossing
+  );
   connect(&m_coreProcess, &CoreProcess::unrecognisedClient, this, &MainWindow::handleUnrecognisedClient);
   connect(&m_coreProcess, &CoreProcess::connectionRefused, this, &MainWindow::handleConnectionRefused);
   connect(&m_coreProcess, &CoreProcess::retryIn, this, &MainWindow::updateTimeoutDelay);

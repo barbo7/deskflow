@@ -48,9 +48,9 @@ inline constexpr int kMaxBundleEntries = 5000;
 //! What the browser extension says about the pages being moved.
 struct PageState
 {
-  QByteArray json;     //!< cleaned up: what's safe to send and to hand to the extension
-  QStringList urls;    //!< the address of each page
-  QList<int> tabIds;   //!< this browser's ids for the tabs; meaningless on another computer
+  QByteArray json;   //!< cleaned up: what's safe to send and to hand to the extension
+  QStringList urls;  //!< the address of each page
+  QList<int> tabIds; //!< this browser's ids for the tabs; meaningless on another computer
 };
 
 //! Checks an extension's answer or a peer's page state; nothing left means nothing is usable.

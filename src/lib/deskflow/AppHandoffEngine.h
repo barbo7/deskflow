@@ -95,9 +95,11 @@ private:
   void sendFiles(const std::string &target, const QStringList &paths, bool releaseButton);
   static bool openFiles(const std::string &data);
   void finishPending(bool opened);
-  void openAndReport(const std::string &appId, const std::string &url, const std::string &fileName, const std::string &data);
+  void
+  openAndReport(const std::string &appId, const std::string &url, const std::string &fileName, const std::string &data);
   static bool openPageState(const handoff::App *app, const std::string &data);
-  static bool open(const std::string &appId, const std::string &url, const std::string &fileName, const std::string &data);
+  static bool
+  open(const std::string &appId, const std::string &url, const std::string &fileName, const std::string &data);
 
   IEventQueue *m_events;
   void *m_eventTarget;
@@ -113,7 +115,7 @@ private:
   // what was sent and awaits the other computer's answer; only touched on the worker thread
   std::optional<handoff::CapturedApp> m_sent;
   bool m_sentAll = false;
-  QList<int> m_sentTabs; //!< the browser tabs to close, if its extension took care of them
+  QList<int> m_sentTabs;    //!< the browser tabs to close, if its extension took care of them
   bool m_sentFiles = false; //!< copies of files went: there's nothing to close here
 
   std::mutex m_mutex;

@@ -75,9 +75,7 @@ QPoint fromCore(const QPoint &pos)
   for (const auto *screen : screens) {
     const auto geometry = screen->geometry();
     const auto ratio = screen->devicePixelRatio();
-    const QRect native(
-        geometry.topLeft(), QSize(qRound(geometry.width() * ratio), qRound(geometry.height() * ratio))
-    );
+    const QRect native(geometry.topLeft(), QSize(qRound(geometry.width() * ratio), qRound(geometry.height() * ratio)));
     if (native.contains(pos)) {
       return geometry.topLeft() +
              QPoint(qRound((pos.x() - geometry.x()) / ratio), qRound((pos.y() - geometry.y()) / ratio));
@@ -103,9 +101,7 @@ int edgeAt(const QScreen *screen, const QPoint &pos, int slack = 3)
   if (screen == nullptr)
     return NoEdge;
   const auto g = screen->geometry();
-  const int distances[] = {
-      pos.x() - g.left(), g.right() - pos.x(), pos.y() - g.top(), g.bottom() - pos.y()
-  };
+  const int distances[] = {pos.x() - g.left(), g.right() - pos.x(), pos.y() - g.top(), g.bottom() - pos.y()};
   int nearest = NoEdge;
   for (int edge = Left; edge <= Bottom; ++edge) {
     if (distances[edge] <= slack && (nearest == NoEdge || distances[edge] < distances[nearest]))

@@ -63,12 +63,14 @@ QString runAppleScript(const QString &script)
 QString browserUrl(const QString &bundleId)
 {
   if (isChromiumBundle(bundleId)) {
-    return runAppleScript(QStringLiteral("tell application id \"%1\" to return URL of active tab of front window")
-                              .arg(bundleId));
+    return runAppleScript(
+        QStringLiteral("tell application id \"%1\" to return URL of active tab of front window").arg(bundleId)
+    );
   }
   if (bundleId == QStringLiteral("com.apple.Safari")) {
-    return runAppleScript(QStringLiteral("tell application id \"%1\" to return URL of current tab of front window")
-                              .arg(bundleId));
+    return runAppleScript(
+        QStringLiteral("tell application id \"%1\" to return URL of current tab of front window").arg(bundleId)
+    );
   }
   // firefox has no scripting interface: it opens on the other computer without the page
   return {};
@@ -213,7 +215,8 @@ CapturedApp captureFrontApp()
 
     // kept until the other computer has answered, so the right window gets closed
     CFTypeRef window = nullptr;
-    if (AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute, &window) == kAXErrorSuccess && window != nullptr) {
+    if (AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute, &window) == kAXErrorSuccess &&
+        window != nullptr) {
       captured.window = reinterpret_cast<quintptr>(window);
     }
 
@@ -387,7 +390,9 @@ QStringList draggedFiles()
   @autoreleasepool {
     NSPasteboard *pasteboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
     NSArray<NSURL *> *urls = [pasteboard readObjectsForClasses:@[ [NSURL class] ]
-                                                       options:@{NSPasteboardURLReadingFileURLsOnlyKey : @YES}];
+                                                       options:@{
+                                                         NSPasteboardURLReadingFileURLsOnlyKey : @YES
+                                                       }];
     for (NSURL *url in urls) {
       if (url.isFileURL && url.path != nil) {
         paths.append(QString::fromNSString(url.path));

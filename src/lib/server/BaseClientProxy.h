@@ -115,9 +115,8 @@ public:
   }
 
   //! An app is arriving for this client; the file follows. 1.10+ clients only.
-  virtual void sendHandoffStart(
-      const std::string &appId, const std::string &url, const std::string &fileName, uint32_t size
-  )
+  virtual void
+  sendHandoffStart(const std::string &appId, const std::string &url, const std::string &fileName, uint32_t size)
   {
     (void)appId;
     (void)url;

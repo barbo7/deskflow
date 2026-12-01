@@ -29,14 +29,14 @@ const QString kProgramsCode = QStringLiteral("%LOCALAPPDATA%\\Programs");
 // Extensions of plain documents. Anything that can run code when opened (programs, scripts,
 // installers, shortcuts, disk images) is deliberately missing.
 const QStringList kDocumentExtensions = {
-    QStringLiteral("pdf"),  QStringLiteral("txt"),  QStringLiteral("md"),   QStringLiteral("rtf"),
-    QStringLiteral("csv"),  QStringLiteral("tsv"),  QStringLiteral("doc"),  QStringLiteral("docx"),
-    QStringLiteral("xls"),  QStringLiteral("xlsx"), QStringLiteral("ppt"),  QStringLiteral("pptx"),
-    QStringLiteral("odt"),  QStringLiteral("ods"),  QStringLiteral("odp"),  QStringLiteral("pages"),
-    QStringLiteral("numbers"), QStringLiteral("key"), QStringLiteral("png"), QStringLiteral("jpg"),
-    QStringLiteral("jpeg"), QStringLiteral("gif"),  QStringLiteral("webp"), QStringLiteral("heic"),
-    QStringLiteral("bmp"),  QStringLiteral("tiff"), QStringLiteral("mp3"),  QStringLiteral("wav"),
-    QStringLiteral("m4a"),  QStringLiteral("mp4"),  QStringLiteral("mov"),  QStringLiteral("mkv"),
+    QStringLiteral("pdf"),     QStringLiteral("txt"),  QStringLiteral("md"),   QStringLiteral("rtf"),
+    QStringLiteral("csv"),     QStringLiteral("tsv"),  QStringLiteral("doc"),  QStringLiteral("docx"),
+    QStringLiteral("xls"),     QStringLiteral("xlsx"), QStringLiteral("ppt"),  QStringLiteral("pptx"),
+    QStringLiteral("odt"),     QStringLiteral("ods"),  QStringLiteral("odp"),  QStringLiteral("pages"),
+    QStringLiteral("numbers"), QStringLiteral("key"),  QStringLiteral("png"),  QStringLiteral("jpg"),
+    QStringLiteral("jpeg"),    QStringLiteral("gif"),  QStringLiteral("webp"), QStringLiteral("heic"),
+    QStringLiteral("bmp"),     QStringLiteral("tiff"), QStringLiteral("mp3"),  QStringLiteral("wav"),
+    QStringLiteral("m4a"),     QStringLiteral("mp4"),  QStringLiteral("mov"),  QStringLiteral("mkv"),
 };
 
 } // namespace
@@ -212,9 +212,8 @@ const App *findAppByWindowsExe(const QString &exeFileName)
 {
   const auto name = exeFileName.toLower();
   const auto &apps = knownApps();
-  const auto it = std::find_if(apps.begin(), apps.end(), [&name](const App &app) {
-    return app.windowsExes.contains(name);
-  });
+  const auto it =
+      std::find_if(apps.begin(), apps.end(), [&name](const App &app) { return app.windowsExes.contains(name); });
   return it == apps.end() ? nullptr : &*it;
 }
 

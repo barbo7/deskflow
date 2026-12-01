@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include <memory>
 #include "common/MonitorLayout.h"
 #include "deskflow/IClient.h"
+#include <memory>
 
 #include "base/Event.h"
 #include "base/EventTypes.h"

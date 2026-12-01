@@ -16,14 +16,14 @@
 #include "dialogs/ActionDialog.h"
 #include "dialogs/ComputerSettingsDialog.h"
 #include "dialogs/HotkeyDialog.h"
-#include "gui/widgets/SettingsDialogButtonBox.h"
 #include "gui/widgets/MonitorLayoutView.h"
+#include "gui/widgets/SettingsDialogButtonBox.h"
 
 #include <QCheckBox>
 #include <QFileDialog>
 #include <QLabel>
-#include <QVBoxLayout>
 #include <QMessageBox>
+#include <QVBoxLayout>
 
 using enum ComputerConfig::SwitchCorner;
 
@@ -61,7 +61,8 @@ void ServerConfigDialog::setupMonitorTab()
   m_monitorTab = new QWidget(ui->tabWidget);
   auto *layout = new QVBoxLayout(m_monitorTab);
 
-  m_useMonitorLayout = new QCheckBox(tr("Arrange computers by their monitors (replaces the Computers grid)"), m_monitorTab);
+  m_useMonitorLayout =
+      new QCheckBox(tr("Arrange computers by their monitors (replaces the Computers grid)"), m_monitorTab);
   layout->addWidget(m_useMonitorLayout);
 
   auto *hint = new QLabel(
@@ -187,10 +188,12 @@ void ServerConfigDialog::syncPlacements()
 
 void ServerConfigDialog::updateMonitorWarning()
 {
-  const auto cut = m_useMonitorLayout->isChecked() ? deskflow::unreachableComputers(serverConfig().placements())
-                                                   : QStringList();
+  const auto cut =
+      m_useMonitorLayout->isChecked() ? deskflow::unreachableComputers(serverConfig().placements()) : QStringList();
   m_monitorWarning->setText(
-      cut.isEmpty() ? QString() : tr("The cursor can't reach %1. Move it so that its monitors touch another computer's.").arg(cut.join(QStringLiteral(", ")))
+      cut.isEmpty() ? QString()
+                    : tr("The cursor can't reach %1. Move it so that its monitors touch another computer's.")
+                          .arg(cut.join(QStringLiteral(", ")))
   );
 }
 
@@ -809,5 +812,7 @@ void ServerConfigDialog::setButtonBoxEnabledButtons() const
   const bool writable = Settings::isWritable();
   m_buttonBox->enableSave(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
   m_buttonBox->enableReset(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
-  m_buttonBox->enableRestoreDefaults(writable && !isGeneralConfigDefault() && ui->tabWidget->currentWidget() == ui->tabAdvanced);
+  m_buttonBox->enableRestoreDefaults(
+      writable && !isGeneralConfigDefault() && ui->tabWidget->currentWidget() == ui->tabAdvanced
+  );
 }

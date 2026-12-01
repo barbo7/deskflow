@@ -209,11 +209,9 @@ void AppHandoffEngine::sendFiles(const std::string &target, const QStringList &p
   if (bundle.data.isEmpty()) {
     LOG_WARN("app handoff: can't send the dragged files: %s", qPrintable(bundle.error));
     if (bundle.error == QStringLiteral("too large") || bundle.error == QStringLiteral("too many files")) {
-      tellUser(
-          QStringLiteral("Too much to send at once: at most %1 MB and %2 files")
-              .arg(kMaxBundleSize / (1024 * 1024))
-              .arg(kMaxBundleEntries)
-      );
+      tellUser(QStringLiteral("Too much to send at once: at most %1 MB and %2 files")
+                   .arg(kMaxBundleSize / (1024 * 1024))
+                   .arg(kMaxBundleEntries));
     } else {
       tellUser(QStringLiteral("Couldn't send those files: %1").arg(bundle.error));
     }
@@ -235,9 +233,7 @@ void AppHandoffEngine::sendFiles(const std::string &target, const QStringList &p
   m_sentTabs.clear();
   m_sentFiles = true;
 
-  LOG_INFO(
-      "app handoff: sending %d file(s), %d bytes", bundle.files, static_cast<int>(bundle.data.size())
-  );
+  LOG_INFO("app handoff: sending %d file(s), %d bytes", bundle.files, static_cast<int>(bundle.data.size()));
   m_events->addEvent(Event(EventTypes::AppHandoffCaptured, m_eventTarget, info));
 }
 
@@ -286,7 +282,9 @@ void AppHandoffEngine::finishPending(bool opened)
     tellUser(QStringLiteral("%1 couldn't be opened on the other computer, it stays here").arg(sent.displayName));
   } else if (!m_sentAll) {
     LOG_INFO("app handoff: \"%s\" opened over there without its page, so it stays here", qPrintable(sent.displayName));
-    tellUser(QStringLiteral("%1 opened, but its page or document couldn't be sent, so it stays here").arg(sent.displayName));
+    tellUser(
+        QStringLiteral("%1 opened, but its page or document couldn't be sent, so it stays here").arg(sent.displayName)
+    );
   } else if (!m_sentTabs.isEmpty()) {
     LOG_INFO("app handoff: opened over there, closing %d tab(s) here", static_cast<int>(m_sentTabs.size()));
     ipcCloseBrowserTabs(sent.appId, m_sentTabs);
@@ -429,7 +427,8 @@ bool AppHandoffEngine::open(
     }
     target = uniqueFilePath(folder, name);
     QFile file(target);
-    if (!file.open(QIODevice::WriteOnly) || file.write(data.data(), static_cast<qint64>(data.size())) != static_cast<qint64>(data.size())) {
+    if (!file.open(QIODevice::WriteOnly) ||
+        file.write(data.data(), static_cast<qint64>(data.size())) != static_cast<qint64>(data.size())) {
       LOG_ERR("app handoff: can't write \"%s\"", qPrintable(target));
       tellUser(QStringLiteral("Couldn't save the received file"));
       return false;

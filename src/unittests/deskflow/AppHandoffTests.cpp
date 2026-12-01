@@ -91,7 +91,9 @@ void AppHandoffTests::defaultApp_documentsOnly()
 {
   QVERIFY(canOpenWithDefaultApp(QStringLiteral("Rapor.PDF")));
   QVERIFY(canOpenWithDefaultApp(QStringLiteral("tablo.xlsx")));
-  for (const auto *name : {"a.exe", "a.bat", "a.cmd", "a.ps1", "a.msi", "a.lnk", "a.scr", "a.js", "a.vbs", "a.sh", "a.command", "a.app", "a.dmg", "a.pkg", "a.docm", "a.pdf.exe", "noextension"}) {
+  for (const auto *name :
+       {"a.exe", "a.bat", "a.cmd", "a.ps1", "a.msi", "a.lnk", "a.scr", "a.js", "a.vbs", "a.sh", "a.command", "a.app",
+        "a.dmg", "a.pkg", "a.docm", "a.pdf.exe", "noextension"}) {
     QVERIFY2(!canOpenWithDefaultApp(QString::fromLatin1(name)), name);
   }
 }
@@ -118,9 +120,7 @@ void AppHandoffTests::windowTitle_findsDocumentName()
       documentNameFromWindowTitle(QString::fromUtf8("\xE2\x97\x8F main.cpp - proj - Visual Studio Code")),
       QStringLiteral("main.cpp")
   );
-  QCOMPARE(
-      documentNameFromWindowTitle(QStringLiteral("Book1 [Compatibility Mode] - Excel")), QStringLiteral("Book1")
-  );
+  QCOMPARE(documentNameFromWindowTitle(QStringLiteral("Book1 [Compatibility Mode] - Excel")), QStringLiteral("Book1"));
 }
 
 void AppHandoffTests::pageState_keepsWhatIsUsable()
@@ -229,7 +229,9 @@ void AppHandoffTests::files_stayInsideTheFolder()
   const auto written = deskflow::handoff::unpackFiles(bundle, folder);
 
   for (const auto &path : written) {
-    QVERIFY2(QFileInfo(path).absoluteFilePath().startsWith(QFileInfo(folder).absoluteFilePath() + "/"), qPrintable(path));
+    QVERIFY2(
+        QFileInfo(path).absoluteFilePath().startsWith(QFileInfo(folder).absoluteFilePath() + "/"), qPrintable(path)
+    );
   }
   QVERIFY(!QFileInfo::exists(parent.filePath("escaped.txt")));
   QVERIFY(!QFileInfo::exists(parent.filePath("up.txt")));
