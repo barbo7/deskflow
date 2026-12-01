@@ -40,6 +40,7 @@
 #include <libproc.h>
 #include <mach-o/dyld.h>
 #include <math.h>
+#include <unistd.h>
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -156,6 +157,15 @@ OSXComputer::OSXComputer(IEventQueue *events, bool isPrimary, bool enableLangSyn
       handleConfirmSleep(e);
     });
 
+    // the event tap can't safely talk to the window server, so it asks for this on the event thread
+    m_events->addHandler(EventTypes::OsxComputerShowCursor, getEventTarget(), [this](const auto &) {
+      m_showCursorQueued = false;
+      if (m_cursorHidden && !m_isOnComputer) {
+        LOG_DEBUG("showing the cursor for local input");
+        showCursor();
+      }
+    });
+
     // create thread for monitoring system power state.
     *m_pmThreadReady = false;
     m_carbonLoopMutex = new Mutex();
@@ -164,6 +174,7 @@ OSXComputer::OSXComputer(IEventQueue *events, bool isPrimary, bool enableLangSyn
     m_pmWatchThread = new Thread(new TMethodJob<OSXComputer>(this, &OSXComputer::watchSystemPowerThread));
   } catch (...) {
     m_events->removeHandler(EventTypes::OsxComputerConfirmSleep, getEventTarget());
+    m_events->removeHandler(EventTypes::OsxComputerShowCursor, getEventTarget());
     if (m_switchEventHandlerRef != 0) {
       RemoveEventHandler(m_switchEventHandlerRef);
     }
@@ -1678,19 +1689,34 @@ bool OSXComputer::HotKeyItem::operator<(const HotKeyItem &x) const
 CGEventRef
 OSXComputer::handleCGInputEventSecondary(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void *refcon)
 {
-  // this fix is really screwing with the correct show/hide behavior. it
-  // should be tested better before reintroducing.
-  return event;
+  auto *computer = static_cast<OSXComputer *>(refcon);
 
-  OSXComputer *computer = (OSXComputer *)refcon;
-  if (computer->m_cursorHidden && type == kCGEventMouseMoved) {
+  switch (type) {
+  case kCGEventTapDisabledByTimeout:
+  case kCGEventTapDisabledByUserInput:
+    CGEventTapEnable(computer->m_eventTapPort, true);
+    break;
 
-    CGPoint pos = CGEventGetLocation(event);
-    if (pos.x != computer->m_xCenter || pos.y != computer->m_yCenter) {
-
-      LOG_DEBUG("show cursor on secondary, type=%d pos=%d,%d", type, pos.x, pos.y);
-      computer->showCursor();
+  case kCGEventMouseMoved:
+  case kCGEventLeftMouseDragged:
+  case kCGEventRightMouseDragged:
+  case kCGEventOtherMouseDragged:
+  case kCGEventLeftMouseDown:
+  case kCGEventRightMouseDown:
+  case kCGEventOtherMouseDown:
+  case kCGEventScrollWheel:
+    // deskflow's own injected input comes from this process; anything else is someone using this
+    // computer's mouse while the server's cursor is elsewhere. only flag it here: a call into the
+    // window server from an active tap can stall all input.
+    if (computer->m_cursorHidden && !computer->m_isOnComputer &&
+        CGEventGetIntegerValueField(event, kCGEventSourceUnixProcessID) != getpid() &&
+        !computer->m_showCursorQueued.exchange(true)) {
+      computer->sendEvent(EventTypes::OsxComputerShowCursor);
     }
+    break;
+
+  default:
+    break;
   }
   return event;
 }

@@ -92,6 +92,9 @@ enum class EventTypes : uint32_t
 
   OsxComputerConfirmSleep,
 
+  /// Sent on a mac client when this computer's own mouse is used while the cursor is hidden. No data.
+  OsxComputerShowCursor,
+
   /// This event is sent whenever a server accepts a client.
   ClientListenerAccepted,
 

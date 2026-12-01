@@ -15,6 +15,7 @@
 #include <Carbon/Carbon.h>
 #include <IOKit/IOMessage.h>
 #include <IOKit/pwr_mgt/IOPMLib.h>
+#include <atomic>
 #include <mach/mach_init.h>
 #include <mach/mach_interface.h>
 #include <mach/mach_port.h>
@@ -251,7 +252,8 @@ private:
   using MouseButtonEventMapType = std::map<uint16_t, CGEventType>;
   std::vector<MouseButtonEventMapType> MouseButtonEventMap;
 
-  bool m_cursorHidden;
+  std::atomic<bool> m_cursorHidden;
+  std::atomic<bool> m_showCursorQueued{false};
 
   // keyboard stuff
   OSXKeyState *m_keyState;
