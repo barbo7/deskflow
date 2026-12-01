@@ -8,6 +8,7 @@
 
 #include "base/DirectionTypes.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 
@@ -77,20 +78,24 @@ public:
     // so far, as long as it stays at the edge; only moving away from it, or off it, does
     double push = 0;
     bool stalled = false;
-    const auto consider = [this, &push, &stalled](DirectionMask mask, bool atEdge, double toward) {
+    Direction direction = Direction::NoDirection;
+    const auto consider = [this, &push, &stalled, &direction](
+                              DirectionMask mask, Direction edge, bool atEdge, double toward
+                          ) {
       if (push > 0 || !atEdge || !watches(mask)) {
         return;
       }
       if (toward > 0) {
         push = toward;
+        direction = edge;
       } else if (toward == 0) {
         stalled = true;
       }
     };
-    consider(DirectionMask::LeftMask, at.left, -dx);
-    consider(DirectionMask::RightMask, at.right, dx);
-    consider(DirectionMask::TopMask, at.top, -dy);
-    consider(DirectionMask::BottomMask, at.bottom, dy);
+    consider(DirectionMask::LeftMask, Direction::Left, at.left, -dx);
+    consider(DirectionMask::RightMask, Direction::Right, at.right, dx);
+    consider(DirectionMask::TopMask, Direction::Top, at.top, -dy);
+    consider(DirectionMask::BottomMask, Direction::Bottom, at.bottom, dy);
 
     if (push <= 0) {
       if (!stalled) {
@@ -103,6 +108,7 @@ public:
       m_pushed = 0;
     }
     m_last = now;
+    m_direction = direction;
     m_pushed += push;
 
     if (m_pushed < m_threshold) {
@@ -112,6 +118,24 @@ public:
     m_pushed = 0;
     m_quietUntil = now + kCooldown;
     return true;
+  }
+
+  /**
+   * How far the push in progress has got, from 0 (none) to 1 (just completed), for showing it.
+   * A push that stopped moving fades on its own: it's 0 once the window has passed.
+   */
+  double progress(Clock::time_point now) const
+  {
+    if (m_pushed <= 0 || now - m_last > kWindow || m_threshold <= 0) {
+      return 0;
+    }
+    return std::min(1.0, m_pushed / m_threshold);
+  }
+
+  //! The edge the push in progress (or the last completed one) is against.
+  Direction direction() const
+  {
+    return m_direction;
   }
 
 private:
@@ -126,6 +150,7 @@ private:
   uint32_t m_edges;
   double m_threshold;
   double m_pushed = 0;
+  Direction m_direction = Direction::NoDirection;
   Clock::time_point m_last;
   Clock::time_point m_quietUntil;
 };

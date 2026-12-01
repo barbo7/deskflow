@@ -9,6 +9,9 @@
 #include "base/DirectionTypes.h"
 #include "base/Event.h"
 
+#include <QString>
+
+#include <cstdint>
 #include <string>
 #include <utility>
 
@@ -25,6 +28,29 @@ inline std::string localPlatformName()
   return "linux";
 #endif
 }
+
+//! Name of an edge in ipc messages to the gui: "left", "right", "top", "bottom" or "".
+inline QString directionName(Direction direction)
+{
+  switch (direction) {
+  case Direction::Left:
+    return QStringLiteral("left");
+  case Direction::Right:
+    return QStringLiteral("right");
+  case Direction::Top:
+    return QStringLiteral("top");
+  case Direction::Bottom:
+    return QStringLiteral("bottom");
+  default:
+    return {};
+  }
+}
+
+/**
+ * Tells the gui that the cursor left this computer at \p x, \p y ("leave") or arrived at it
+ * ("enter"), in this computer's desktop coordinates, so it can show where.
+ */
+void notifyCrossing(bool entering, int32_t x, int32_t y);
 
 //! Event data for EventTypes::AppDragPush.
 class DragPushInfo : public EventData

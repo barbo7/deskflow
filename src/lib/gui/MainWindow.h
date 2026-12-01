@@ -32,6 +32,7 @@ class QHBoxLayout;
 class QLabel;
 class QTimer;
 class QMenu;
+class QComboBox;
 class QLocalServer;
 
 class DeskflowApplication;
@@ -44,6 +45,10 @@ class MainWindow;
 
 namespace deskflow::gui::ipc {
 class DaemonIpcClient;
+}
+
+namespace deskflow::gui {
+class TransitionOverlay;
 }
 
 class MainWindow : public QMainWindow
@@ -135,6 +140,9 @@ private:
   inline static const auto kSwapConfigName = ServerConfig::kSwapConfigName;
   void startCoreWhenStopped(int attempts = 50);
   void updateActiveComputerBar();
+  //! -1 when the transition effects are off, else their intensity (0 subtle, 1 normal, 2 vivid).
+  static int transitionEffectsLevel();
+  void setTransitionEffectsLevel(int level);
   bool setActiveComputerTrayIcon();
   void handleUnrecognisedClient(const QString &clientName);
   void handleConnectionRefused(deskflow::core::ConnectionRefusal reason);
@@ -205,6 +213,8 @@ private:
   deskflow::MonitorMap m_computerMonitors;
   QList<QAction *> m_switchActions;
   QTimer *m_roleSwapTimer = nullptr;
+  deskflow::gui::TransitionOverlay *m_transitionOverlay = nullptr;
+  QComboBox *m_effectsCombo = nullptr;
   QString m_roleSwapRole; // the role a swap in progress is changing to, empty if none
   QWidget *m_activeComputerBar = nullptr;
   QLabel *m_activeComputerIcon = nullptr;

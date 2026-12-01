@@ -729,6 +729,16 @@ void CoreProcess::onCoreIpcMessageReceived(const QString &command, const QString
       data = QString::fromUtf8(QByteArray::fromBase64(data.toLatin1()));
     }
     Q_EMIT roleSwapRequested(role, data);
+  } else if (command == "edgePush") {
+    // "<edge>;<progress>;<x>;<y>"
+    const auto parts = args.split(';');
+    if (parts.size() == 4)
+      Q_EMIT edgePushed(parts.at(0), parts.at(1).toDouble(), QPoint(parts.at(2).toInt(), parts.at(3).toInt()));
+  } else if (command == "crossing") {
+    // "enter;<x>;<y>" or "leave;<x>;<y>"
+    const auto parts = args.split(';');
+    if (parts.size() == 3)
+      Q_EMIT cursorCrossed(parts.at(0) == QLatin1String("enter"), QPoint(parts.at(1).toInt(), parts.at(2).toInt()));
   } else if (command == "monitors") {
     Q_EMIT monitorsChanged(args);
   } else if (command == "handoffStatus") {

@@ -15,6 +15,7 @@
 #include <Windows.h>
 
 #include <chrono>
+#include <cmath>
 #include <future>
 #include <thread>
 #include <utility>
@@ -50,6 +51,11 @@ public:
   void setHandoffCallback(Callback onHandoff)
   {
     m_onHandoff = std::move(onHandoff);
+  }
+
+  void setPressureCallback(PressureCallback onPressure)
+  {
+    m_onPressure = std::move(onPressure);
   }
 
   ~MSWindowsEdgePushDetector() override
@@ -151,7 +157,7 @@ private:
         LOG_INFO("handoff hotkey pressed");
         self->m_onHandoff();
       } else if (self != nullptr) {
-        self->handleHotKey();
+        self->handleHotKey(static_cast<UINT>(wParam));
       }
       return 0;
 
@@ -187,7 +193,7 @@ private:
     return DefWindowProcW(window, message, wParam, lParam);
   }
 
-  void handleHotKey()
+  void handleHotKey(UINT key)
   {
     // one swap per press; the swap restarts deskflow, so ignore presses while it does
     const auto now = EdgePushAccumulator::Clock::now();
@@ -196,6 +202,29 @@ private:
     }
     m_lastHotKey = now;
     LOG_INFO("hotkey pressed toward the server, asking to swap roles");
+    if (m_onPressure) {
+      Direction edge = Direction::NoDirection;
+      switch (key) {
+      case VK_LEFT:
+        edge = Direction::Left;
+        break;
+      case VK_RIGHT:
+        edge = Direction::Right;
+        break;
+      case VK_UP:
+        edge = Direction::Top;
+        break;
+      case VK_DOWN:
+        edge = Direction::Bottom;
+        break;
+      default:
+        break;
+      }
+      POINT cursor = {};
+      GetCursorPos(&cursor);
+      m_onPressure(edge, 1.0, cursor.x, cursor.y);
+      m_lastPressure = 0;
+    }
     m_onPush();
   }
 
@@ -279,10 +308,28 @@ private:
 
     const auto dx = static_cast<double>(mouse.lLastX);
     const auto dy = static_cast<double>(mouse.lLastY);
-    if (m_accumulator.feed(dx, dy, at, EdgePushAccumulator::Clock::now())) {
+    const auto now = EdgePushAccumulator::Clock::now();
+    const bool pushed = m_accumulator.feed(dx, dy, at, now);
+    reportPressure(pushed ? 1.0 : m_accumulator.progress(now), cursor);
+    if (pushed) {
       LOG_INFO("mouse pushed toward the server, asking to swap roles");
       m_onPush();
     }
+  }
+
+  //! Tells the gui how a push is going, often enough to animate it but not on every movement.
+  void reportPressure(double progress, POINT cursor)
+  {
+    if (!m_onPressure) {
+      return;
+    }
+    const bool finished = progress >= 1.0;
+    const bool letGo = progress <= 0 && m_lastPressure > 0;
+    if (!finished && !letGo && std::abs(progress - m_lastPressure) < 0.04) {
+      return;
+    }
+    m_onPressure(m_accumulator.direction(), progress, cursor.x, cursor.y);
+    m_lastPressure = finished ? 0 : progress;
   }
 
   // arrow hotkeys use their virtual key as their id, so the letter can't clash with them
@@ -303,6 +350,8 @@ private:
   EdgePushAccumulator m_dragAccumulator{0, kPushThreshold};
   DragCallback m_onDragPush;
   Callback m_onHandoff;
+  PressureCallback m_onPressure;
+  double m_lastPressure = 0;
   Callback m_onInputBlocked;
   bool m_inputBlocked = false;
   EdgePushAccumulator::Clock::time_point m_lastHotKey;
@@ -315,13 +364,14 @@ private:
 std::unique_ptr<EdgePushDetector>
 EdgePushDetector::create(
     uint32_t edges, Callback onPush, Callback onInputBlocked, Callback onHandoff, uint32_t dragEdges,
-    DragCallback onDragPush
+    DragCallback onDragPush, PressureCallback onPressure
 )
 {
   // runs even with no edges to watch, to notice screens deskflow can't control
   auto detector = std::make_unique<MSWindowsEdgePushDetector>(edges, std::move(onPush), std::move(onInputBlocked));
   detector->setHandoffCallback(std::move(onHandoff));
   detector->setDragCallback(dragEdges, std::move(onDragPush));
+  detector->setPressureCallback(std::move(onPressure));
   if (!detector->start()) {
     return nullptr;
   }

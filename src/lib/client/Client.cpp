@@ -29,6 +29,7 @@
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/ProtocolUtil.h"
 #include "deskflow/StreamChunker.h"
+#include "deskflow/ActiveComputer.h"
 #include "deskflow/ipc/CoreIpc.h"
 #include "net/IDataSocket.h"
 #include "net/ISocketFactory.h"
@@ -239,6 +240,7 @@ void Client::enter(int32_t xAbs, int32_t yAbs, uint32_t, KeyModifierMask mask, b
   }
   m_computer->mouseMove(xAbs, yAbs);
   m_computer->enter(mask);
+  deskflow::notifyCrossing(true, xAbs, yAbs);
 }
 
 bool Client::leave()
@@ -248,7 +250,11 @@ bool Client::leave()
   }
   m_active = false;
 
+  int32_t x = 0;
+  int32_t y = 0;
+  m_computer->getCursorPos(x, y);
   m_computer->leave();
+  deskflow::notifyCrossing(false, x, y);
 
   if (m_enableClipboard) {
     // send clipboards that we own and that have changed

@@ -84,6 +84,8 @@ public:
     inline static const auto ShownFirstConnectedMessage = QStringLiteral("gui/shownFirstConnectedMessage");
     inline static const auto ShownServerFirstStartMessage = QStringLiteral("gui/shownServerFirstStartMessage");
     inline static const auto ShowVersionInTitle = QStringLiteral("gui/showVersionInTitle");
+    inline static const auto TransitionEffects = QStringLiteral("gui/transitionEffects");
+    inline static const auto TransitionIntensity = QStringLiteral("gui/transitionIntensity");
     inline static const auto IgnoreMissingKeyboardLayouts = QStringLiteral("gui/ignoreMissingKeyboardLayouts");
   };
   struct Log
@@ -313,6 +315,8 @@ private:
     , Gui::ShownFirstConnectedMessage
     , Gui::ShownServerFirstStartMessage
     , Gui::ShowVersionInTitle
+    , Gui::TransitionEffects
+    , Gui::TransitionIntensity
     , Gui::IgnoreMissingKeyboardLayouts
     , Security::Certificate
     , Security::CheckPeers
@@ -372,6 +376,7 @@ private:
     , Gui::CloseReminder
     , Gui::LogExpanded
     , Gui::SymbolicTrayIcon
+    , Gui::TransitionEffects
     , Security::TlsEnabled
     , Security::CheckPeers
     , Server::EnableClipboard

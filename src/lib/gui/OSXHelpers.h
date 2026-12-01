@@ -17,3 +17,10 @@ bool isOSXInterfaceStyleDark();
 void forceAppActive();
 void macOSNativeHide();
 void installQuitHandler(std::function<bool()> shouldQuit);
+
+class QWidget;
+//! Puts a see-through effect window above everything (full screen apps too), on every space,
+//! never taking clicks or focus and never hiding when the app is in the background.
+void configureOSXOverlayWindow(QWidget *widget);
+//! Whether "Reduce motion" is on in the accessibility settings.
+bool isOSXReduceMotion();

@@ -16,6 +16,7 @@
 #import <objc/runtime.h>
 
 #import <QtGlobal>
+#import <QWidget>
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -154,4 +155,34 @@ void installQuitHandler(std::function<bool()> shouldQuit)
                                                                 Q_UNUSED(note)
                                                                 s_isSystemShuttingDown = YES;
                                                               }];
+}
+
+void configureOSXOverlayWindow(QWidget *widget)
+{
+  if (widget == nullptr)
+    return;
+  auto *view = reinterpret_cast<NSView *>(widget->winId());
+  NSWindow *window = view.window;
+  if (window == nil)
+    return;
+  window.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorStationary |
+                              NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorIgnoresCycle;
+  window.ignoresMouseEvents = YES;
+  window.hasShadow = NO;
+  window.hidesOnDeactivate = NO;
+  window.opaque = NO;
+  window.backgroundColor = NSColor.clearColor;
+  if ([window isKindOfClass:[NSPanel class]]) {
+    auto *panel = static_cast<NSPanel *>(window);
+    panel.styleMask = panel.styleMask | NSWindowStyleMaskNonactivatingPanel;
+    panel.becomesKeyOnlyIfNeeded = YES;
+  }
+  // last: some of the above reset it
+  window.level = NSPopUpMenuWindowLevel;
+  [window orderFrontRegardless];
+}
+
+bool isOSXReduceMotion()
+{
+  return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }

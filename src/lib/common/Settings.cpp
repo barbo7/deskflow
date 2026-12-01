@@ -325,6 +325,9 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Security::KeySize)
     return 2048;
 
+  if (key == Gui::TransitionIntensity)
+    return 1; // normal
+
   if (key == Log::File)
     return QStringLiteral("%1/%2.log").arg(QDir::homePath(), kAppId);
 

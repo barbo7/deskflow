@@ -8,7 +8,9 @@
 
 namespace deskflow {
 
-std::unique_ptr<EdgePushDetector> EdgePushDetector::create(uint32_t, Callback, Callback, Callback, uint32_t, DragCallback)
+std::unique_ptr<EdgePushDetector> EdgePushDetector::create(
+    uint32_t, Callback, Callback, Callback, uint32_t, DragCallback, PressureCallback
+)
 {
   // not implemented on this platform yet
   return nullptr;

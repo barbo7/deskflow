@@ -7,6 +7,7 @@
 #include "CoreIpc.h"
 
 #include "CoreIpcServer.h"
+#include "deskflow/ActiveComputer.h"
 
 #include <QMetaEnum>
 
@@ -44,6 +45,17 @@ void ipcSendActiveComputer(const QString &active, const QString &computers)
       Qt::QueuedConnection
   );
 }
+
+namespace deskflow {
+
+void notifyCrossing(bool entering, int32_t x, int32_t y)
+{
+  ipcSendToClient(
+      QStringLiteral("crossing"), QStringLiteral("%1;%2;%3").arg(entering ? "enter" : "leave").arg(x).arg(y)
+  );
+}
+
+} // namespace deskflow
 
 void ipcSendMonitors(const QString &monitors)
 {

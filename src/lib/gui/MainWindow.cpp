@@ -13,6 +13,7 @@
 #include "ActiveComputerIcon.h"
 #include "Diagnostic.h"
 #include "StyleUtils.h"
+#include "TransitionOverlay.h"
 
 #include "dialogs/AboutDialog.h"
 #include "dialogs/ClientConfigDialog.h"
@@ -33,7 +34,9 @@
 #include "net/FingerprintDatabase.h"
 #include "widgets/StatusBar.h"
 
+#include <QActionGroup>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDir>
@@ -290,6 +293,9 @@ void MainWindow::connectSlots()
     m_trayIcon->showMessage(kAppName, message, QSystemTrayIcon::Information, 4000);
   });
   connect(&m_coreProcess, &CoreProcess::roleSwapRequested, this, &MainWindow::handleRoleSwap);
+  m_transitionOverlay = new deskflow::gui::TransitionOverlay(this);
+  connect(&m_coreProcess, &CoreProcess::edgePushed, m_transitionOverlay, &deskflow::gui::TransitionOverlay::edgePush);
+  connect(&m_coreProcess, &CoreProcess::cursorCrossed, m_transitionOverlay, &deskflow::gui::TransitionOverlay::crossing);
   connect(&m_coreProcess, &CoreProcess::unrecognisedClient, this, &MainWindow::handleUnrecognisedClient);
   connect(&m_coreProcess, &CoreProcess::connectionRefused, this, &MainWindow::handleConnectionRefused);
   connect(&m_coreProcess, &CoreProcess::retryIn, this, &MainWindow::updateTimeoutDelay);
@@ -752,7 +758,12 @@ void MainWindow::handleActiveComputerChanged(const QString &active, const QStrin
   if (active == m_activeComputer && computers == m_computers)
     return;
 
-  if (m_roleSwapRole == QStringLiteral("server") && computers.size() >= 2) {
+  // finished only once this computer really is the server with the cursor: if the restart hasn't
+  // happened, this could be the old client reconnecting, and moving the cursor would take it away
+  // from the real server
+  const bool isServerHere =
+      m_coreProcess.mode() == CoreMode::Server && active == Settings::value(Settings::Core::ComputerName).toString();
+  if (m_roleSwapRole == QStringLiteral("server") && computers.size() >= 2 && isServerHere) {
     finishRoleSwap();
     // the user was heading for the other computer: take the cursor there
     for (const auto &entry : computers) {
@@ -816,6 +827,24 @@ void MainWindow::updateSwitchMenu()
     });
     m_switchActions.append(action);
   }
+
+  // the same choice as in the main window
+  auto *effects = new QMenu(tr("Transition effects"), m_trayMenu);
+  auto *group = new QActionGroup(effects);
+  const QStringList levels = {tr("Off"), tr("Subtle"), tr("Normal"), tr("Vivid")};
+  const int current = transitionEffectsLevel();
+  for (int i = 0; i < levels.size(); ++i) {
+    auto *action = effects->addAction(levels.at(i));
+    action->setCheckable(true);
+    action->setChecked(i - 1 == current);
+    group->addAction(action);
+    connect(action, &QAction::triggered, this, [this, i] {
+      // after the menu closes: this rebuilds the menu the action is in
+      QTimer::singleShot(0, this, [this, i] { setTransitionEffectsLevel(i - 1); });
+    });
+  }
+  connect(effects->menuAction(), &QObject::destroyed, effects, &QObject::deleteLater);
+  m_switchActions.append(effects->menuAction());
 
   auto *separator = new QAction(m_trayMenu);
   separator->setSeparator(true);
@@ -916,6 +945,7 @@ void MainWindow::handleRoleSwap(const QString &role, const QString &data)
   // if the two computers haven't found each other in the new roles by then, go back, so a
   // failed swap never leaves both computers waiting for a server
   m_roleSwapRole = role;
+  m_transitionOverlay->swapStarted();
   if (m_roleSwapTimer == nullptr) {
     m_roleSwapTimer = new QTimer(this);
     m_roleSwapTimer->setSingleShot(true);
@@ -956,6 +986,7 @@ void MainWindow::finishRoleSwap()
   if (m_roleSwapRole.isEmpty())
     return;
   qInfo().noquote() << "role swap: done, now the" << m_roleSwapRole;
+  m_transitionOverlay->swapFinished(m_roleSwapRole == QStringLiteral("server"));
   m_roleSwapRole.clear();
   m_roleSwapTimer->stop();
 }
@@ -965,6 +996,20 @@ void MainWindow::revertRoleSwap()
   if (m_roleSwapRole.isEmpty())
     return;
 
+  // the signals that finish a swap can get lost on the way (an ipc reconnect, a stale message);
+  // going back while we're actually connected in the new role leaves both computers as servers,
+  // so trust what the core reports now over the missing signal
+  const auto wantedMode =
+      m_roleSwapRole == QStringLiteral("client") ? Settings::CoreMode::Client : Settings::CoreMode::Server;
+  const bool connectedInNewRole =
+      m_coreProcess.mode() == wantedMode && m_coreProcess.processState() == ProcessState::Started &&
+      (m_coreProcess.connectionState() == ConnectionState::Connected || m_computers.size() >= 2);
+  if (connectedInNewRole) {
+    qInfo("role swap: connected in the new role, the finishing signal got lost");
+    finishRoleSwap();
+    return;
+  }
+
   qWarning().noquote() << "role swap: the other computer didn't connect in time, going back to being the"
                        << (m_roleSwapRole == QStringLiteral("client") ? "server" : "client");
   // the old server's address is still in the hostname box, and the server keeps its layout
@@ -973,6 +1018,7 @@ void MainWindow::revertRoleSwap()
   else
     ui->rbModeClient->setChecked(true);
   m_roleSwapRole.clear();
+  m_transitionOverlay->swapFailed();
 
   saveSettings();
   if (m_coreProcess.processState() != ProcessState::Stopped && m_coreProcess.processState() != ProcessState::Stopping)
@@ -1031,6 +1077,15 @@ void MainWindow::setupActiveComputerBar()
   layout->addWidget(m_activeComputerIcon);
   layout->addWidget(m_activeComputerLabel);
   layout->addStretch();
+
+  // the light shown when the cursor changes computers, right where switching happens
+  m_effectsCombo = new QComboBox(m_activeComputerBar);
+  m_effectsCombo->addItems({tr("Effects: Off"), tr("Effects: Subtle"), tr("Effects: Normal"), tr("Effects: Vivid")});
+  m_effectsCombo->setToolTip(tr("Light up the screen edge and show where the cursor lands when it changes computers"));
+  m_effectsCombo->setCurrentIndex(transitionEffectsLevel() + 1);
+  connect(m_effectsCombo, &QComboBox::activated, this, [this](int index) { setTransitionEffectsLevel(index - 1); });
+  layout->addWidget(m_effectsCombo);
+
   m_activeComputerButtons = new QHBoxLayout();
   layout->addLayout(m_activeComputerButtons);
 
@@ -1038,6 +1093,31 @@ void MainWindow::setupActiveComputerBar()
   if (auto *mainLayout = qobject_cast<QBoxLayout *>(centralWidget()->layout()); mainLayout != nullptr) {
     mainLayout->insertWidget(1, m_activeComputerBar);
   }
+}
+
+int MainWindow::transitionEffectsLevel()
+{
+  if (!Settings::value(Settings::Gui::TransitionEffects).toBool())
+    return -1;
+  return std::clamp(Settings::value(Settings::Gui::TransitionIntensity).toInt(), 0, 2);
+}
+
+void MainWindow::setTransitionEffectsLevel(int level)
+{
+  level = std::clamp(level, -1, 2);
+  Settings::setValue(Settings::Gui::TransitionEffects, level >= 0);
+  if (level >= 0)
+    Settings::setValue(Settings::Gui::TransitionIntensity, level);
+  Settings::save();
+  qInfo().noquote() << "transition effects:" << (level < 0 ? QStringLiteral("off") : QString::number(level));
+
+  if (m_effectsCombo != nullptr && m_effectsCombo->currentIndex() != level + 1)
+    m_effectsCombo->setCurrentIndex(level + 1);
+  updateSwitchMenu();
+
+  // show what was picked
+  if (level >= 0)
+    m_transitionOverlay->preview(level);
 }
 
 void MainWindow::updateActiveComputerBar()
@@ -1434,7 +1514,8 @@ void MainWindow::coreConnectionStateChanged(ConnectionState state)
 {
   qDebug() << "core connection state changed:" << static_cast<int>(state);
 
-  if (m_roleSwapRole == QStringLiteral("client") && state == ConnectionState::Connected)
+  if (m_roleSwapRole == QStringLiteral("client") && state == ConnectionState::Connected &&
+      m_coreProcess.mode() == CoreMode::Client)
     finishRoleSwap();
 
   updateStatus();

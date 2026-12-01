@@ -19,4 +19,5 @@ private Q_SLOTS:
   void feed_pause_resetsPush();
   void feed_afterTrigger_staysQuiet();
   void pushDirection_findsTheEdge();
+  void progress_growsWithPushAndFades();
 };

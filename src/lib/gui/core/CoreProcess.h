@@ -122,6 +122,10 @@ Q_SIGNALS:
    *             "server": restart as the server; \p data is the layout the old server used.
    */
   void roleSwapRequested(const QString &role, const QString &data);
+  //! This computer's own mouse is pushing toward the computer in control (0 to 1, 1 = enough).
+  void edgePushed(const QString &edge, double progress, const QPoint &pos);
+  //! The cursor left this computer or arrived at it, at \p pos in the core's coordinates.
+  void cursorCrossed(bool entering, const QPoint &pos);
 
 private Q_SLOTS:
   void onProcessFinished(int exitCode, QProcess::ExitStatus);

@@ -25,6 +25,11 @@ class EdgePushDetector
 public:
   using Callback = std::function<void()>;
   using DragCallback = std::function<void(Direction)>;
+  /**
+   * How far a push toward the server has got: \p progress goes from 0 (let go) to 1 (completed),
+   * at \p x, \p y on this computer's desktop. Only for showing it; called often while pushing.
+   */
+  using PressureCallback = std::function<void(Direction edge, double progress, int32_t x, int32_t y)>;
 
   virtual ~EdgePushDetector() = default;
 
@@ -37,6 +42,7 @@ public:
    *        computer's own keyboard.
    * \param dragEdges DirectionMask of the edges where pushing with the left button held counts.
    * \param onDragPush Called (from a worker thread) with the edge pushed against.
+   * \param onPressure Called (from a worker thread) as a push toward the server builds up.
    * \return nullptr if this platform can't watch the mouse.
    *
    * A push with the left button held is never a role swap. Pass 0 and empty callbacks for what
@@ -44,7 +50,7 @@ public:
    */
   static std::unique_ptr<EdgePushDetector> create(
       uint32_t edges, Callback onPush, Callback onInputBlocked, Callback onHandoff, uint32_t dragEdges,
-      DragCallback onDragPush
+      DragCallback onDragPush, PressureCallback onPressure = {}
   );
 };
 

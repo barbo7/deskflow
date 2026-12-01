@@ -20,6 +20,7 @@
 #include "deskflow/PacketStreamFilter.h"
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/StreamChunker.h"
+#include "deskflow/ActiveComputer.h"
 #include "deskflow/ipc/CoreIpc.h"
 #include "net/TCPSocket.h"
 #include "server/ClientListener.h"
@@ -817,6 +818,11 @@ void Server::switchComputer(BaseClientProxy *dst, int32_t x, int32_t y, bool for
   // stop waiting to switch
   stopSwitch();
 
+  // where the cursor leaves this computer, for the gui's transition effect
+  const bool leavingPrimary = m_active == m_primaryClient && dst != m_primaryClient && !forScreensaver;
+  const int32_t leaveX = m_x;
+  const int32_t leaveY = m_y;
+
   // record new position
   m_x = x;
   m_y = y;
@@ -882,6 +888,12 @@ void Server::switchComputer(BaseClientProxy *dst, int32_t x, int32_t y, bool for
     auto *info = new Server::SwitchToComputerInfo(m_active->getName());
     m_events->addEvent(Event(EventTypes::ServerComputerSwitched, this, info));
     notifyActiveComputer();
+
+    if (leavingPrimary) {
+      deskflow::notifyCrossing(false, leaveX, leaveY);
+    } else if (m_active == m_primaryClient && !forScreensaver) {
+      deskflow::notifyCrossing(true, x, y);
+    }
   } else {
     m_active->mouseMove(x, y);
   }

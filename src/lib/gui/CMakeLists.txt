@@ -31,6 +31,10 @@ add_library(${target} STATIC
   Messages.cpp
   Messages.h
   StyleUtils.h
+  TransitionEffects.cpp
+  TransitionEffects.h
+  TransitionOverlay.cpp
+  TransitionOverlay.h
   TlsUtility.cpp
   TlsUtility.h
   VersionChecker.cpp

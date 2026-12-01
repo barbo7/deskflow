@@ -260,6 +260,13 @@ void ClientApp::startEdgePushDetector()
         events->addEvent(
             Event(EventTypes::AppDragPush, events->getSystemTarget(), new deskflow::DragPushInfo(direction))
         );
+      },
+      [](Direction edge, double progress, int32_t x, int32_t y) {
+        // for the gui's edge glow; ipc sends are queued, so any thread will do
+        ipcSendToClient(
+            QStringLiteral("edgePush"),
+            QStringLiteral("%1;%2;%3;%4").arg(deskflow::directionName(edge)).arg(progress, 0, 'f', 2).arg(x).arg(y)
+        );
       }
   );
 }

@@ -34,6 +34,26 @@ void EdgePushAccumulatorTests::feed_pushIntoWatchedEdge_triggersAtThreshold()
   QVERIFY(push.feed(40, 0, atRight(), now += 10ms));
 }
 
+void EdgePushAccumulatorTests::progress_growsWithPushAndFades()
+{
+  EdgePushAccumulator push(kRight, 100);
+  auto now = EdgePushAccumulator::Clock::now();
+  QCOMPARE(push.progress(now), 0.0);
+
+  push.feed(25, 0, atRight(), now += 10ms);
+  QCOMPARE(push.progress(now), 0.25);
+  QCOMPARE(push.direction(), Direction::Right);
+  push.feed(25, 0, atRight(), now += 10ms);
+  QCOMPARE(push.progress(now), 0.5);
+
+  // a push that stops moving fades once the window has passed
+  QCOMPARE(push.progress(now + 1s), 0.0);
+
+  // and a completed push starts again from nothing
+  push.feed(60, 0, atRight(), now += 10ms);
+  QCOMPARE(push.progress(now), 0.0);
+}
+
 void EdgePushAccumulatorTests::pushDirection_findsTheEdge()
 {
   EdgePushAccumulator::Edges at;

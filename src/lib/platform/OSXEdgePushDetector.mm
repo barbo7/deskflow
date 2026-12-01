@@ -13,6 +13,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 
 #include <algorithm>
+#include <cmath>
 #include <chrono>
 #include <future>
 #include <thread>
@@ -63,6 +64,11 @@ public:
   void setHandoffCallback(Callback onHandoff)
   {
     m_onHandoff = std::move(onHandoff);
+  }
+
+  void setPressureCallback(PressureCallback onPressure)
+  {
+    m_onPressure = std::move(onPressure);
   }
 
   bool start()
@@ -199,6 +205,15 @@ private:
     }
     m_lastHotKey = now;
     LOG_INFO("hotkey pressed toward the server, asking to swap roles");
+    if (m_onPressure) {
+      CGEventRef current = CGEventCreate(nullptr);
+      const CGPoint location = current != nullptr ? CGEventGetLocation(current) : CGPointZero;
+      if (current != nullptr) {
+        CFRelease(current);
+      }
+      m_onPressure(edgeDirection(edge), 1.0, static_cast<int32_t>(location.x), static_cast<int32_t>(location.y));
+      m_lastPressure = 0;
+    }
     m_onPush();
   }
 
@@ -238,9 +253,45 @@ private:
       return;
     }
 
-    if (m_accumulator.feed(dx, dy, at, EdgePushAccumulator::Clock::now())) {
+    const auto now = EdgePushAccumulator::Clock::now();
+    const bool pushed = m_accumulator.feed(dx, dy, at, now);
+    reportPressure(pushed ? 1.0 : m_accumulator.progress(now), location);
+    if (pushed) {
       LOG_INFO("mouse pushed toward the server, asking to swap roles");
       m_onPush();
+    }
+  }
+
+  //! Tells the gui how a push is going, often enough to animate it but not on every movement.
+  void reportPressure(double progress, CGPoint location)
+  {
+    if (!m_onPressure) {
+      return;
+    }
+    const bool finished = progress >= 1.0;
+    const bool letGo = progress <= 0 && m_lastPressure > 0;
+    if (!finished && !letGo && std::abs(progress - m_lastPressure) < 0.04) {
+      return;
+    }
+    m_onPressure(
+        m_accumulator.direction(), progress, static_cast<int32_t>(location.x), static_cast<int32_t>(location.y)
+    );
+    m_lastPressure = finished ? 0 : progress;
+  }
+
+  static Direction edgeDirection(uint32_t edge)
+  {
+    switch (static_cast<DirectionMask>(edge)) {
+    case DirectionMask::LeftMask:
+      return Direction::Left;
+    case DirectionMask::RightMask:
+      return Direction::Right;
+    case DirectionMask::TopMask:
+      return Direction::Top;
+    case DirectionMask::BottomMask:
+      return Direction::Bottom;
+    default:
+      return Direction::NoDirection;
     }
   }
 
@@ -252,6 +303,8 @@ private:
   EdgePushAccumulator m_dragAccumulator{0, kPushThreshold};
   DragCallback m_onDragPush;
   Callback m_onHandoff;
+  PressureCallback m_onPressure;
+  double m_lastPressure = 0;
   CFMachPortRef m_tap = nullptr;
   CFMachPortRef m_keyTap = nullptr;
   CFRunLoopRef m_runLoop = nullptr;
@@ -261,7 +314,8 @@ private:
 } // namespace
 
 std::unique_ptr<EdgePushDetector> EdgePushDetector::create(
-    uint32_t edges, Callback onPush, Callback, Callback onHandoff, uint32_t dragEdges, DragCallback onDragPush
+    uint32_t edges, Callback onPush, Callback, Callback onHandoff, uint32_t dragEdges, DragCallback onDragPush,
+    PressureCallback onPressure
 )
 {
   if (edges == 0 && dragEdges == 0) {
@@ -270,6 +324,7 @@ std::unique_ptr<EdgePushDetector> EdgePushDetector::create(
   auto detector = std::make_unique<OSXEdgePushDetector>(edges, std::move(onPush));
   detector->setHandoffCallback(std::move(onHandoff));
   detector->setDragCallback(dragEdges, std::move(onDragPush));
+  detector->setPressureCallback(std::move(onPressure));
   if (!detector->start()) {
     return nullptr;
   }
