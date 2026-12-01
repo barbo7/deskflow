@@ -187,7 +187,7 @@ elseif(APPLE)
   list(APPEND PLATFORM_SOURCES OSXAppHandoff.mm)
 else()
   list(APPEND PLATFORM_SOURCES EdgePushDetectorNull.cpp)
-  list(APPEND PLATFORM_SOURCES AppHandoffNull.cpp)
+  # AppHandoffNull.cpp is built into the app library instead, see src/lib/deskflow
 endif()
 
 # wayland.h is included to check for wayland support

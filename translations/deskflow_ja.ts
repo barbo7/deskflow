@@ -579,6 +579,46 @@ Do you want to connect to the server?
         <translation type="unfinished">%1 に切り替える</translation>
     </message>
     <message>
+        <source>Transition effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vivid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Effects: Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Effects: Subtle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Effects: Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Effects: Vivid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light up the screen edge and show where the cursor lands when it changes computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 - in use: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1438,6 +1478,29 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Encryption Disabled</source>
         <translation>暗号化無効</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::TransitionOverlay</name>
+    <message>
+        <source>Switching the controlling computer…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer is now in control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other computer is now in control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t switch, back to how it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transition effects are on</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

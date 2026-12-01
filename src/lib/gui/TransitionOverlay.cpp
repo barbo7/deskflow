@@ -335,7 +335,7 @@ void TransitionOverlay::updatePressure(QScreen *screen, int edge, const QPoint &
   const auto anchor = glowAnchor(rect, edge, pos);
   const bool reduced = reducedMotion();
   m_pressure->setPainter([this, edge, anchor, reduced](QPainter &painter, double t) {
-    const double dt = std::max(0.0, t - m_pressureLastFrame);
+    const double dt = (std::max)(0.0, t - m_pressureLastFrame);
     m_pressureLastFrame = t;
     if (t - m_pressureLastReport > 0.45)
       m_pressureTarget = 0;
@@ -442,8 +442,8 @@ void TransitionOverlay::showPill(int state, const QString &text, int lingerMs)
   } else {
     topLeft = QPoint(g.center().x() - width / 2, g.top() + int(g.height() * 0.08));
   }
-  topLeft.setX(std::clamp(topLeft.x(), g.left() + 8, std::max(g.left() + 8, g.right() - width - 8)));
-  topLeft.setY(std::clamp(topLeft.y(), g.top() + 8, std::max(g.top() + 8, g.bottom() - height - 8)));
+  topLeft.setX(std::clamp(topLeft.x(), g.left() + 8, (std::max)(g.left() + 8, g.right() - width - 8)));
+  topLeft.setY(std::clamp(topLeft.y(), g.top() + 8, (std::max)(g.top() + 8, g.bottom() - height - 8)));
 
   const QRect rect(topLeft - QPoint(kPillMargin, kPillMargin), size);
   m_pill = new EffectWindow(rect, pill.linger, [pill](QPainter &painter, double t) { paintPill(painter, pill, t); });

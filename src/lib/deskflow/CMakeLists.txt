@@ -94,6 +94,13 @@ add_library(${lib_name} STATIC ${PLATFORM_CODE}
   ipc/CoreIpcServer.h
 )
 
+# linux can't capture apps to hand off, only receive them. the stand-ins live here, with their only
+# caller, rather than in the platform library: app, server and platform depend on each other, and
+# GNU ld links static libraries in order, so it can miss them there
+if(UNIX AND NOT APPLE)
+  target_sources(${lib_name} PRIVATE ${CMAKE_SOURCE_DIR}/src/lib/platform/AppHandoffNull.cpp)
+endif()
+
 target_link_libraries(${lib_name}
   PUBLIC
     common

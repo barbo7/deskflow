@@ -128,7 +128,7 @@ public:
     if (m_pushed <= 0 || now - m_last > kWindow || m_threshold <= 0) {
       return 0;
     }
-    return std::min(1.0, m_pushed / m_threshold);
+    return (std::min)(1.0, m_pushed / m_threshold);
   }
 
   //! The edge the push in progress (or the last completed one) is against.
